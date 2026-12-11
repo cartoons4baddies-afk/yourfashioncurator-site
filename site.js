@@ -4,14 +4,13 @@ const qs=new URLSearchParams(location.search);const category=qs.get('section')||
 document.body.className='theme-'+validCategory;
 const list=document.getElementById('main-content');document.querySelectorAll('[data-section]').forEach(a=>{if(a.dataset.section===validCategory)a.setAttribute('aria-current','page')});const explore=document.querySelector('.more');if(explore&&explore.querySelector('[aria-current="page"]'))explore.classList.add('has-active');
 
-// Editions are listed newest first; add each future FlippingBook URL here.
+// Editions appear in publication order; append each future FlippingBook URL here.
 const printIssues=[{id:'001',title:'Issue 001 - December 2026',url:'https://online.flippingbook.com/view/652620454/'}];
 if(validCategory==='in-print'&&!postSlug){
- const issue=printIssues.find(x=>x.id===qs.get('issue'))||printIssues[0];
  document.title='In Print — Yourfashioncurator';
  document.querySelector('meta[name="description"]').content='Read the print editions of Yourfashioncurator, an independent fashion journal.';
- document.querySelector('link[rel="canonical"]').href=location.origin+location.pathname+'?section=in-print'+(issue!==printIssues[0]?'&issue='+encodeURIComponent(issue.id):'');
- list.innerHTML='<div class="archive-top"><span>YOURFASHIONCURATOR / EST. 2026</span><span>IN PRINT</span></div><div class="cover-note"><div><span class="tiny">THE JOURNAL / PRINT EDITIONS</span><h1>IN PRINT</h1></div><span class="issue">'+esc(issue.title)+'</span></div><iframe class="print-reader" title="'+esc('Yourfashioncurator — '+issue.title)+'" src="'+esc(issue.url)+'" allow="fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="print-fallback" href="'+esc(issue.url)+'" target="_blank" rel="noopener noreferrer">OPEN IN A NEW TAB / FULL READER</a>'+(printIssues.length>1?'<nav class="print-issue-nav" aria-label="Print editions">'+printIssues.map(x=>'<a href="?section=in-print&amp;issue='+encodeURIComponent(x.id)+'"'+(x===issue?' aria-current="page"':'')+'>'+esc(x.title)+'</a>').join('')+'</nav>':'');
+ document.querySelector('link[rel="canonical"]').href=location.origin+location.pathname+'?section=in-print';
+ list.innerHTML='<div class="archive-top"><span>YOURFASHIONCURATOR / EST. 2026</span><span>IN PRINT</span></div><div class="cover-note"><div><span class="tiny">THE JOURNAL / PRINT EDITIONS</span><h1>IN PRINT</h1></div></div>'+printIssues.map((issue,i)=>'<section class="print-edition" aria-labelledby="print-issue-'+esc(issue.id)+'"><h2 class="print-issue-title" id="print-issue-'+esc(issue.id)+'">'+esc(issue.title)+'</h2><iframe class="print-reader" title="'+esc('Yourfashioncurator — '+issue.title)+'" src="'+esc(issue.url)+'" '+(i?'loading="lazy" ':'')+'allow="fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="print-fallback" href="'+esc(issue.url)+'" target="_blank" rel="noopener noreferrer">OPEN IN A NEW TAB / FULL READER</a></section>').join('');
 }
 
 let settings={};let posts=[];let products=[];
