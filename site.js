@@ -14,11 +14,10 @@ if(validCategory==='in-print'&&!postSlug){
  list.innerHTML='<div class="archive-top"><span>YOURFASHIONCURATOR / EST. 2026</span><span>IN PRINT</span></div><div class="cover-note"><div><span class="tiny">THE JOURNAL / PRINT EDITIONS</span><h1>IN PRINT</h1></div><span class="issue">'+esc(issue.title)+'</span></div><iframe class="print-reader" title="'+esc('Yourfashioncurator — '+issue.title)+'" src="'+esc(issue.url)+'" allow="fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="print-fallback" href="'+esc(issue.url)+'" target="_blank" rel="noopener noreferrer">OPEN IN A NEW TAB / FULL READER</a>'+(printIssues.length>1?'<nav class="print-issue-nav" aria-label="Print editions">'+printIssues.map(x=>'<a href="?section=in-print&amp;issue='+encodeURIComponent(x.id)+'"'+(x===issue?' aria-current="page"':'')+'>'+esc(x.title)+'</a>').join('')+'</nav>':'');
 }
 
-if(validCategory==='in-print'&&!postSlug)return;
 let settings={};let posts=[];let products=[];
 if(db){
  const [s,p]=await Promise.all([db.from('site_settings').select('key,value'),db.from('posts').select('id,title,slug,excerpt,category,cover_url,blocks,featured,published_at,status').eq('status','published').order('published_at',{ascending:false})]);
- if(s.error||p.error){list.innerHTML='<div class="error-msg">The journal could not load right now. Please try again later.</div>';return;}
+ if(s.error||p.error){if(validCategory==='in-print'&&!postSlug)return;list.innerHTML='<div class="error-msg">The journal could not load right now. Please try again later.</div>';return;}
  settings=Object.fromEntries(s.data.map(r=>[r.key,r.value]));const all=p.data||[];products=all.filter(x=>Array.isArray(x.blocks)&&x.blocks.some(b=>b.type==='affiliate-listing'));posts=all.filter(x=>!products.includes(x));
 }
 const about=String(settings.about||'').trim();const aboutEl=document.getElementById('about-text');if(about){aboutEl.textContent=about;aboutEl.classList.remove('hidden')}
@@ -119,6 +118,7 @@ if(pinnedWidget&&pinnedList&&featuredPosts.length){
  pinnedList.innerHTML=featuredPosts.slice(0,3).map(p=>'<a class="pinned-story" href="'+articleHref(p)+'"><small>'+esc(TITLES[p.category]||p.category)+'</small><span>'+esc(p.title)+'</span></a>').join('');
  pinnedWidget.hidden=false;
 }
+if(validCategory==='in-print'&&!postSlug)return;
 if(postSlug){
  const p=posts.find(x=>x.slug===postSlug);
  if(!p){list.innerHTML=topLine()+'<div class="empty-journal"><h2>STORY NOT FOUND</h2><p>This article may not be published yet.</p></div>';return;}
