@@ -5,7 +5,7 @@ document.body.className='theme-'+validCategory;
 const list=document.getElementById('main-content');document.querySelectorAll('[data-section]').forEach(a=>{if(a.dataset.section===validCategory)a.setAttribute('aria-current','page')});const explore=document.querySelector('.more');if(explore&&explore.querySelector('[aria-current="page"]'))explore.classList.add('has-active');
 
 // Editions are listed newest first; add each future FlippingBook URL here.
-const printIssues=[{id:'01',title:'Issue 01',url:'https://online.flippingbook.com/view/652620454/'}];
+const printIssues=[{id:'001',title:'Issue 001 - December 2026',url:'https://online.flippingbook.com/view/652620454/'}];
 if(validCategory==='in-print'&&!postSlug){
  const issue=printIssues.find(x=>x.id===qs.get('issue'))||printIssues[0];
  document.title='In Print — Yourfashioncurator';
