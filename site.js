@@ -1,8 +1,20 @@
 (async function(){
 const {db,TITLES,esc,renderBlocks,renderCover,cleanUrl}=YFC;
-const qs=new URLSearchParams(location.search);const category=qs.get('section')||'home';const postSlug=qs.get('post');const validCategory=Object.hasOwn(TITLES,category)?category:'home';
+const qs=new URLSearchParams(location.search);const category=qs.get('section')||'home';const postSlug=qs.get('post');const validCategory=(category==='in-print'||Object.hasOwn(TITLES,category))?category:'home';
 document.body.className='theme-'+validCategory;
 const list=document.getElementById('main-content');document.querySelectorAll('[data-section]').forEach(a=>{if(a.dataset.section===validCategory)a.setAttribute('aria-current','page')});const explore=document.querySelector('.more');if(explore&&explore.querySelector('[aria-current="page"]'))explore.classList.add('has-active');
+
+// Editions are listed newest first; add each future FlippingBook URL here.
+const printIssues=[{id:'01',title:'Issue 01',url:'https://online.flippingbook.com/view/652620454/'}];
+if(validCategory==='in-print'&&!postSlug){
+ const issue=printIssues.find(x=>x.id===qs.get('issue'))||printIssues[0];
+ document.title='In Print — Yourfashioncurator';
+ document.querySelector('meta[name="description"]').content='Read the print editions of Yourfashioncurator, an independent fashion journal.';
+ document.querySelector('link[rel="canonical"]').href=location.origin+location.pathname+'?section=in-print'+(issue!==printIssues[0]?'&issue='+encodeURIComponent(issue.id):'');
+ list.innerHTML='<div class="archive-top"><span>YOURFASHIONCURATOR / EST. 2026</span><span>IN PRINT</span></div><div class="cover-note"><div><span class="tiny">THE JOURNAL / PRINT EDITIONS</span><h1>IN PRINT</h1></div><span class="issue">'+esc(issue.title)+'</span></div><iframe class="print-reader" title="'+esc('Yourfashioncurator — '+issue.title)+'" src="'+esc(issue.url)+'" allow="fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="print-fallback" href="'+esc(issue.url)+'" target="_blank" rel="noopener noreferrer">OPEN IN A NEW TAB / FULL READER</a>'+(printIssues.length>1?'<nav class="print-issue-nav" aria-label="Print editions">'+printIssues.map(x=>'<a href="?section=in-print&amp;issue='+encodeURIComponent(x.id)+'"'+(x===issue?' aria-current="page"':'')+'>'+esc(x.title)+'</a>').join('')+'</nav>':'');
+}
+
+if(validCategory==='in-print'&&!postSlug)return;
 let settings={};let posts=[];let products=[];
 if(db){
  const [s,p]=await Promise.all([db.from('site_settings').select('key,value'),db.from('posts').select('id,title,slug,excerpt,category,cover_url,blocks,featured,published_at,status').eq('status','published').order('published_at',{ascending:false})]);
