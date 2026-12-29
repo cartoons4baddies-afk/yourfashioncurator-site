@@ -3,7 +3,7 @@
 const count=100, ratio=595.5/842.25;
 const $=id=>document.getElementById(id);
 const reader=$('reader'), viewport=$('viewport'), stage=$('stage'), book=$('book'), left=$('left'), right=$('right'), input=$('page');
-let page=1,zoom=1,spread=true,animating=false,pointer=null,animationTimer=0;
+let page=1,zoom=1,spread=true,animating=false,pointer=null,animationTimer=0,turnToken=0,finishTurn=null;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const src=n=>'issue-001/'+String(n).padStart(3,'0')+'.webp';
 function valid(n){return n>=1&&n<=count}
@@ -14,11 +14,65 @@ function paint(el,n){el.replaceChildren();el.classList.toggle('empty',!valid(n))
 const cache=new Map();
 function preload(n){if(!valid(n)||cache.has(n))return;cache.set(n,image(n));if(cache.size>12)cache.delete(cache.keys().next().value)}
 function setControls(){const [l,r]=pages(page);input.value=page;$('status').textContent='Page'+(l&&r?'s '+l+'–'+r:' '+(l||r))+' of '+count;$('prev').disabled=page===1;$('first').disabled=page===1;$('next').disabled=(l||r)===count;$('last').disabled=(l||r)===count;$('minus').disabled=zoom<=1;$('plus').disabled=zoom>=3;$('fit').textContent=Math.round(zoom*100)+'%'}
-function render(){const [l,r]=pages(page);paint(left,l);paint(right,r);setControls();for(let n=page-2;n<=page+4;n++)preload(n)}
+function update(){setControls();for(let n=page-2;n<=page+4;n++)preload(n)}
+function render(){const [l,r]=pages(page);paint(left,l);paint(right,r);update()}
 function resize(){const oldSpread=spread;spread=viewport.clientWidth>=560;book.classList.toggle('spread',spread);book.classList.toggle('single',!spread);if(oldSpread!==spread){stopAnimation();page=normalize(page);render()}const px=viewport.clientWidth<=540?58:76;const py=viewport.clientWidth<=540?20:36;let w=Math.max(70,Math.min((viewport.clientWidth-px)/(spread?2:1),(viewport.clientHeight-py)*ratio));const h=w/ratio;book.style.setProperty('--page-w',w*zoom+'px');book.style.setProperty('--page-h',h*zoom+'px');viewport.classList.toggle('zoomed',zoom>1)}
-function stopAnimation(){clearTimeout(animationTimer);book.querySelector('.sheet')?.remove();animating=false}
-function face(n,cls){const el=document.createElement('div');el.className='face '+cls;if(valid(n)){const im=image(n);im.alt='';el.append(im)}return el}
-function go(n,flip=true){if(animating)return;const dest=normalize(n);if(dest===page)return;const previous=page,old=pages(previous),forward=dest>previous;page=dest;const target=pages(page);const adjacent=spread?Math.abs(dest-previous)<=2:Math.abs(dest-previous)===1;render();if(!flip||!adjacent||reduced.matches||zoom>1)return;const front=forward?old[1]:(spread?old[0]:old[1]);const back=forward?(spread?target[0]:target[1]):target[1];if(!valid(front))return;animating=true;const sheet=document.createElement('div');sheet.className='sheet '+(forward?'forward':'backward');sheet.setAttribute('aria-hidden','true');sheet.append(face(front,'front'),face(back,'back'));book.append(sheet);sheet.addEventListener('animationend',stopAnimation,{once:true});animationTimer=setTimeout(stopAnimation,780)}
+function stopAnimation(){
+ ++turnToken;
+ clearTimeout(animationTimer);
+ const finish=finishTurn;finishTurn=null;
+ if(finish)finish();
+ book.querySelector('.sheet')?.remove();
+ animating=false;
+}
+// Decode every surface BEFORE exposing it, so no blank or wrong facing page flashes.
+async function prepare(n){
+ if(!valid(n))return null;
+ const im=image(n);
+ if(im.decode)await im.decode();
+ else if(!im.complete)await new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject});
+ if(!im.naturalWidth)throw Error('Page image unavailable');
+ return im;
+}
+function mount(el,n,im){
+ el.classList.toggle('empty',!valid(n));el.replaceChildren();
+ if(im){im.alt='Magazine page '+n;el.append(im)}
+}
+function face(im,cls){
+ const el=document.createElement('div');el.className='face '+cls;
+ if(im){im.alt='';el.append(im)}
+ return el;
+}
+async function go(n,flip=true){
+ if(animating)return;
+ const dest=normalize(n);if(dest===page)return;
+ const previous=page,wide=spread,old=pages(previous,wide),target=pages(dest,wide),forward=dest>previous;
+ const adjacent=wide?Math.abs(dest-previous)<=2:Math.abs(dest-previous)===1;
+ const front=forward?old[1]:(wide?old[0]:old[1]);
+ if(!flip||!adjacent||reduced.matches||zoom>1||!valid(front)){page=dest;render();return}
+ animating=true;const token=++turnToken;
+ const back=wide?(forward?target[0]:target[1]):0;
+ const under=wide?(forward?target[1]:target[0]):target[1];
+ let frontIm,backIm,underIm;
+ try{[frontIm,backIm,underIm]=await Promise.all([prepare(front),prepare(back),prepare(under)])}
+ catch{if(token===turnToken){animating=false;page=dest;render()}return}
+ if(token!==turnToken)return;
+ const sheet=document.createElement('div');sheet.className='sheet '+(forward?'forward':'backward');
+ sheet.setAttribute('aria-hidden','true');
+ sheet.append(face(frontIm,'front'));
+ if(wide)sheet.append(face(backIm,'back'));
+ // Only expose the page BELOW the turning leaf. The other page remains stationary.
+ const underneath=wide?(forward?right:left):right;
+ const landing=forward?left:right;
+ // Insert the opaque leaf and update the underlying surface in the same frame.
+ book.append(sheet);mount(underneath,under,underIm);
+ finishTurn=()=>{
+  if(wide)mount(landing,back,backIm);
+  page=dest;update();
+ };
+ sheet.addEventListener('animationend',stopAnimation,{once:true});
+ animationTimer=setTimeout(stopAnimation,1100);
+}
 function next(){go(spread?page===1?2:page+2:page+1)}
 function prev(){go(spread?page===2?1:page-2:page-1)}
 $('next').onclick=next;$('prev').onclick=prev;$('first').onclick=()=>go(1,false);$('last').onclick=()=>go(count,false);
