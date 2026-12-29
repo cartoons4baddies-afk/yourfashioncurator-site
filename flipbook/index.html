@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Issue 001 — Yourfashioncurator</title><meta name="theme-color" content="#f5d4e0"><link rel="stylesheet" href="reader.css?v=1"></head>
+<body>
+<main class="reader" id="reader" aria-label="Yourfashioncurator magazine reader">
+<header class="reader-header"><span class="brand">YOURFASHIONCURATOR</span><span class="issue">ISSUE 001 / DECEMBER 2026</span></header>
+<div class="viewport" id="viewport" tabindex="0" aria-label="Magazine pages. Use left and right arrow keys to turn pages.">
+<div class="stage" id="stage"><div class="book" id="book" aria-live="off"><div class="page left" id="left"></div><div class="page right" id="right"></div></div></div>
+<button class="turn-arrow prev" id="prev" aria-label="Previous page" title="Previous page">‹</button><button class="turn-arrow next" id="next" aria-label="Next page" title="Next page">›</button>
+</div>
+<footer class="toolbar">
+<div class="page-nav"><button id="first" aria-label="First page" title="First page">|‹</button><form id="jump"><label class="sr" for="page">Page number</label><input id="page" type="number" min="1" max="100" value="1" inputmode="numeric" required><span class="total">/ 100</span></form><button id="last" aria-label="Last page" title="Last page">›|</button></div>
+<div class="tools"><button id="minus" aria-label="Zoom out" title="Zoom out">−</button><button id="fit" title="Fit to view" aria-label="Fit to view">100%</button><button id="plus" aria-label="Zoom in" title="Zoom in">+</button><button id="full" title="Full screen" aria-label="Full screen">⛶</button></div>
+</footer>
+<p class="sr" id="status" role="status"></p>
+</main>
+<script src="reader.js?v=1"></script>
+</body></html>

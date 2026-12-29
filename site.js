@@ -4,8 +4,8 @@ const qs=new URLSearchParams(location.search);const category=qs.get('section')||
 document.body.className='theme-'+validCategory;
 const list=document.getElementById('main-content');document.querySelectorAll('[data-section]').forEach(a=>{if(a.dataset.section===validCategory)a.setAttribute('aria-current','page')});const explore=document.querySelector('.more');if(explore&&explore.querySelector('[aria-current="page"]'))explore.classList.add('has-active');
 
-// Editions appear in publication order; append each future FlippingBook URL here.
-const printIssues=[{id:'001',title:'Issue 001 - December 2026',url:'https://online.flippingbook.com/view/652620454/'}];
+// Editions appear in publication order; add future self-hosted readers here.
+const printIssues=[{id:'001',title:'Issue 001 - December 2026',url:'flipbook/index.html'}];
 if(validCategory==='in-print'&&!postSlug){
  document.title='In Print — Yourfashioncurator';
  document.querySelector('meta[name="description"]').content='Read the print editions of Yourfashioncurator, an independent fashion journal.';
@@ -166,3 +166,4 @@ if(validCategory==='home'){
 }
 list.innerHTML=html;
 })();
+
